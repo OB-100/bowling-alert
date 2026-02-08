@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Bowling System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: #111827;
+            color: #e5e7eb;
+        }
+        
+        /* Header */
+        .admin-header {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: white;
+            padding: 25px 40px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            border-bottom: 1px solid #334155;
+            position: relative;
+        }
+        
+        .admin-title {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .admin-logo {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);
+        }
+        
+        .admin-title-text h1 {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #60a5fa, #93c5fd);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 5px;
+        }
+        
+        .admin-subtitle {
+            font-size: 15px;
+            color: #94a3b8;
+            letter-spacing: 0.5px;
+        }
+        
+        .alert-indicator {
+            position: absolute;
+            top: 30px;
+            right: 40px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .alert-badge {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        
+        /* Container */
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+        
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid #334155;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.4);
+            border-color: #3b82f6;
+        }
+        
+        .stat-icon {
+            font-size: 32px;
+            margin-bottom: 20px;
+            background: rgba(59, 130, 246, 0.1);
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            color: #60a5fa;
+            border: 2px solid rgba(96, 165, 250, 0.2);
+        }
+        
+        .stat-number {
+            font-size: 42px;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .stat-label {
+            color: #94a3b8;
+            font-size: 15px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        
+        /* Main Content */
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 3fr 1.2fr;
+            gap: 30px;
+        }
+        
+        /* Reports Table */
+        .reports-card {
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+            border: 1px solid #334155;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #334155;
+        }
+        
+        .card-title {
+            font-size: 22px;
+            color: #60a5fa;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        /* Table */
+        .reports-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .reports-table th {
+            text-align: left;
+            padding: 18px 20px;
+            background: rgba(30, 41, 59, 0.8);
+            color: #cbd5e1;
+            font-weight: 600;
+            border-bottom: 2px solid #334155;
+            font-size: 15px;
+        }
+        
+        .reports-table td {
+            padding: 18px 20px;
+            border-bottom: 1px solid #334155;
+            color: #e2e8f0;
+        }
+        
+        .lane-cell {
+            font-weight: 700;
+            color: #60a5fa;
+            font-size: 16px;
+        }
+        
+        /* Status Badges */
+        .status-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            display: inline-block;
+            letter-spacing: 0.5px;
+        }
+        
+        .status-pending {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+        
+        .status-progress {
+            background: rgba(59, 130, 246, 0.15);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+        
+        .status-fixed {
+            background: rgba(34, 197, 94, 0.15);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+        
+        /* Action Buttons */
+        .action-btns {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-btn {
+            width: 38px;
+            height: 38px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            font-size: 16px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .action-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+        }
+        
+        .btn-edit {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+        }
+        
+        .btn-check {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+        
+        .btn-delete {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+        
+        /* Sidebar Cards */
+        .lanes-card {
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+            border: 1px solid #334155;
+        }
+        
+        .lanes-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin-top: 20px;
+        }
+        
+        .lane-status {
+            width: 45px;
+            height: 45px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .lane-normal {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(21, 128, 61, 0.2));
+            color: #4ade80;
+            border: 2px solid rgba(34, 197, 94, 0.3);
+        }
+        
+        .lane-issue {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(185, 28, 28, 0.2));
+            color: #f87171;
+            border: 2px solid rgba(239, 68, 68, 0.3);
+        }
+        
+        .lane-normal:hover, .lane-issue:hover {
+            transform: scale(1.15);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+        }
+        
+        /* Quick Actions */
+        .quick-actions {
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+            border: 1px solid #334155;
+        }
+        
+        .action-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .action-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 18px;
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+        
+        .action-item:hover {
+            background: rgba(59, 130, 246, 0.1);
+            transform: translateX(8px);
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+        
+        .action-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        
+        .action-text {
+            flex: 1;
+        }
+        
+        .action-title {
+            font-weight: 700;
+            color: #f1f5f9;
+            font-size: 16px;
+        }
+        
+        .action-desc {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-top: 3px;
+        }
+        
+        /* Footer */
+        .admin-footer {
+            margin-top: 50px;
+            padding-top: 25px;
+            border-top: 1px solid #334155;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 14px;
+        }
+        
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            padding: 14px 28px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 700;
+            margin-top: 20px;
+            transition: all 0.3s;
+            box-shadow: 0 6px 12px rgba(59, 130, 246, 0.3);
+        }
+        
+        .back-link:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.4);
+        }
+        
+        /* Alert Notification */
+        .alert-notification {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4);
+            display: none;
+            z-index: 1000;
+            animation: alertSlideIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            max-width: 400px;
+        }
+        
+        @keyframes alertSlideIn {
+            from { transform: translateX(100%) scale(0.8); opacity: 0; }
+            to { transform: translateX(0) scale(1); opacity: 1; }
+        }
+        
+        @keyframes alertPulse {
+            0% { transform: scale(1); box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4); }
+            50% { transform: scale(1.05); box-shadow: 0 12px 35px rgba(239, 68, 68, 0.6); }
+            100% { transform: scale(1); box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4); }
+        }
+        
+        .alert-pulse {
+            animation: alertPulse 1s infinite;
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #94a3b8;
+        }
+        
+        .empty-icon {
+            font-size: 70px;
+            color: #475569;
+            margin-bottom: 25px;
+            opacity: 0.5;
+        }
+        
+        /* Time Display */
+        .time-display {
+            background: rgba(59, 130, 246, 0.1);
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+        
+        /* Volume Control */
+        .volume-control {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(30, 41, 59, 0.9);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #334155;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        
+        .volume-slider {
+            width: 150px;
+            margin-top: 8px;
+            -webkit-appearance: none;
+            height: 8px;
+            background: #475569;
+            border-radius: 4px;
+            outline: none;
+        }
+        
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #ef4444;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        /* Login Modal */
+        .login-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+        
+        .login-box {
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            padding: 40px;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 1px solid #334155;
+        }
+        
+        .login-title {
+            color: #60a5fa;
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 24px;
+        }
+        
+        .login-input {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid #475569;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .login-input:focus {
+            outline: none;
+            border-color: #60a5fa;
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4);
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .alert-indicator {
+                position: static;
+                margin-top: 15px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .reports-table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .lanes-grid {
+                grid-template-columns: repeat(10, 1fr);
+            }
+            
+            .admin-header {
+                padding: 20px;
+            }
+            
+            .admin-title-text h1 {
+                font-size: 24px;
+            }
+            
+            .admin-container {
+                padding: 20px;
+            }
+            
+            .alert-notification {
+                left: 20px;
+                right: 20px;
+                max-width: none;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .lanes-grid {
+                grid-template-columns: repeat(5, 1fr);
+            }
+            
+            .stat-card {
+                padding: 25px;
+            }
+            
+            .card-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .action-btns {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sound Activation Overlay -->
+    <div id="soundActivationOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:9999; display:flex; justify-content:center; align-items:center; flex-direction:column; color:white; text-align:center; padding:20px;">
+        <div style="font-size:60px; margin-bottom:20px; color:#ef4444;">🔊</div>
+        <h1 style="font-size:32px; margin-bottom:15px; color:#60a5fa;">Enable LOUD Alert Sounds</h1>
+        <p style="font-size:18px; margin-bottom:30px; max-width:600px; color:#94a3b8;">
+            WARNING: Alert sounds are VERY LOUD for noisy bowling alley environments.<br>
+            Click below to enable high-volume alarm notifications.
+        </p>
+        <button onclick="activateAlertSounds()" style="background:linear-gradient(135deg,#ef4444,#dc2626); color:white; border:none; padding:20px 40px; font-size:20px; border-radius:12px; cursor:pointer; font-weight:bold; display:flex; align-items:center; gap:15px; box-shadow:0 8px 20px rgba(239,68,68,0.4);">
+            <i class="fas fa-volume-up"></i> ENABLE LOUD ALERTS
+        </button>
+        <p style="margin-top:30px; font-size:14px; color:#fbbf24;">
+            <i class="fas fa-exclamation-triangle"></i> Volume will be set to MAXIMUM for noisy environments
+        </p>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="login-modal" id="loginModal">
+        <div class="login-box">
+            <div class="login-title">
+                <i class="fas fa-lock"></i> ADMIN LOGIN
+            </div>
+            <input type="password" id="adminPassword" class="login-input" placeholder="Enter Password (1957)" autofocus>
+            <button onclick="checkAdminLogin()" class="login-btn">
+                <i class="fas fa-sign-in-alt"></i> ACCESS ADMIN LOG
+            </button>
+            <div id="loginError" style="color:#ef4444; text-align:center; margin-top:15px; font-size:14px; display:none;">
+                <i class="fas fa-times-circle"></i> Incorrect password!
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="admin-header">
+        <div class="admin-title">
+            <div class="admin-logo">
+                <i class="fas fa-bowling-ball"></i>
+            </div>
+            <div class="admin-title-text">
+                <h1>Bowling System Admin Panel</h1>
+                <div class="admin-subtitle">High-Alert Mode: Loud notifications active</div>
+            </div>
+        </div>
+        
+        <div class="alert-indicator">
+            <div class="alert-badge" id="alertBadge" style="display: none;">
+                <i class="fas fa-bell"></i> LOUD ALERT!
+            </div>
+            <div class="time-display">
+                <i class="fas fa-clock"></i> <span id="lastUpdated">Just now</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Alert Notification -->
+    <div class="alert-notification" id="alertNotification">
+        <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 10px;">
+            <div style="font-size: 28px; animation: alertPulse 1s infinite;">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div style="flex: 1;">
+                <div style="font-size: 18px; font-weight: bold;">🚨 URGENT FAULT REPORT!</div>
+                <div style="font-size: 14px; opacity: 0.9;" id="alertMessage"></div>
+            </div>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px;">
+            <div style="font-size: 12px; opacity: 0.8;">
+                <i class="fas fa-clock"></i> Auto-hides in <span id="countdown">7</span>s
+            </div>
+            <button onclick="closeAlert()" style="background: white; color: #ef4444; border: none; padding: 6px 15px; border-radius: 6px; font-weight: bold; cursor: pointer;">
+                DISMISS NOW
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="admin-container">
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-flag"></i></div>
+                <div class="stat-number" id="totalReports">0</div>
+                <div class="stat-label">Total Reports</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                <div class="stat-number" id="pendingReports">0</div>
+                <div class="stat-label">Pending Issues</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-tools"></i></div>
+                <div class="stat-number" id="progressReports">0</div>
+                <div class="stat-label">In Progress</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                <div class="stat-number" id="fixedReports">0</div>
+                <div class="stat-label">Fixed Issues</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content-wrapper">
+            <!-- Left Column: Reports Table -->
+            <div class="reports-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-list-check"></i> Active Fault Reports
+                    </div>
+                    <div class="time-display">
+                        <i class="fas fa-sync-alt"></i> Auto-refresh: <span id="refreshStatus">ON</span>
+                    </div>
+                </div>
+
+                <table class="reports-table" id="reportsTable">
+                    <thead>
+                        <tr>
+                            <th>Report ID</th>
+                            <th>Lane</th>
+                            <th>Issue Type</th>
+                            <th>Report Time</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportsTableBody">
+                        <!-- Reports will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Right Column: Sidebar -->
+            <div>
+                <!-- Lanes Status -->
+                <div class="lanes-card">
+                    <div class="card-title">
+                        <i class="fas fa-map-pin"></i> Lanes Status Overview
+                    </div>
+                    <div class="lanes-grid" id="lanesGrid">
+                        <!-- Lanes will be generated by JavaScript -->
+                    </div>
+                    <div style="margin-top: 20px; font-size: 13px; color: #94a3b8; text-align: center;">
+                        <i class="fas fa-info-circle"></i> Red = Active Issue, Green = Operational
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <div class="card-title">
+                        <i class="fas fa-bolt"></i> Quick Actions
+                    </div>
+                    <div class="action-list">
+                        <div class="action-item" onclick="markAllFixed()">
+                            <div class="action-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+                                <i class="fas fa-check-double"></i>
+                            </div>
+                            <div class="action-text">
+                                <div class="action-title">Mark All as Fixed</div>
+                                <div class="action-desc">Close all pending reports</div>
+                            </div>
+                        </div>
+                        <div class="action-item" onclick="toggleAutoRefresh()">
+                            <div class="action-icon" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);">
+                                <i class="fas fa-sync-alt"></i>
+                            </div>
+                            <div class="action-text">
+                                <div class="action-title" id="refreshToggle">Auto-Refresh: ON</div>
+                                <div class="action-desc">Toggle automatic updates</div>
+                            </div>
+                        </div>
+                        <div class="action-item" onclick="showAdminLogin()">
+                            <div class="action-icon" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="action-text">
+                                <div class="action-title">Admin Log & Analytics</div>
+                                <div class="action-desc">View detailed reports & stats</div>
+                            </div>
+                        </div>
+                        <div class="action-item" onclick="testAlert()">
+                            <div class="action-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                                <i class="fas fa-bell"></i>
+                            </div>
+                            <div class="action-text">
+                                <div class="action-title">Test LOUD Alert</div>
+                                <div class="action-desc">Play test alarm sound</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="admin-footer">
+            <div>Bowling Management System v2.0 | © 2023 FarisGroup | All Rights Reserved</div>
+            <a href="index.html" class="back-link">
+                <i class="fas fa-arrow-left"></i> Return to Reporting Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Volume Control -->
+    <div class="volume-control">
+        <div style="font-size: 14px; color: #60a5fa; font-weight: bold;">
+            <i class="fas fa-volume-up"></i> ALERT VOLUME
+        </div>
+        <input type="range" min="0.1" max="1" step="0.1" value="1" class="volume-slider" id="volumeSlider">
+        <div style="font-size: 12px; color: #94a3b8; margin-top: 5px; text-align: center;">
+            MAX 🔊 (Noisy Environment)
+        </div>
+    </div>
+
+    <script>
+        // ========== إدارة الصوت - صوت عالي جداً ==========
+        let audioContext;
+        let alarmSoundEnabled = false;
+        let lastReportCount = 0;
+        let lastReportIds = new Set();
+        let autoRefreshEnabled = true;
+        let alertVolume = 1.0; // 100% حجم عالي
+        
+        // ========== تحديث مستوى الصوت ==========
+        document.getElementById('volumeSlider').addEventListener('input', function() {
+            alertVolume = parseFloat(this.value);
+            console.log(`🔊 Volume set to: ${Math.round(alertVolume * 100)}%`);
+        });
+        
+        // ========== تفعيل الصوت العالي ==========
+        function activateAlertSounds() {
+            try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                
+                // تشغيل صوت اختباري عالي
+                playTestTone();
+                
+                // إخفاء الشاشة
+                document.getElementById('soundActivationOverlay').style.display = 'none';
+                alarmSoundEnabled = true;
+                
+                localStorage.setItem('alarmEnabled', 'true');
+                
+                alert("🔊 LOUD alert sounds enabled! Maximum volume for noisy bowling alley.");
+            } catch (error) {
+                console.error("❌ AudioContext failed:", error);
+                alert("Could not enable audio. Please check browser permissions.");
+            }
+        }
+        
+        // ========== تشغيل نغمة اختبارية عالية ==========
+        function playTestTone() {
+            if (!alarmSoundEnabled || !audioContext) return;
+            
+            try {
+                // إنذار اختباري عالي جداً
+                const oscillator1 = audioContext.createOscillator();
+                const oscillator2 = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator1.connect(gainNode);
+                oscillator2.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator1.frequency.setValueAtTime(1000, audioContext.currentTime);
+                oscillator2.frequency.setValueAtTime(1500, audioContext.currentTime);
+                
+                // صوت عالي جداً
+                gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+                gainNode.gain.setValueAtTime(alertVolume * 0.8, audioContext.currentTime + 0.1);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 1.0);
+                
+                oscillator1.start(audioContext.currentTime);
+                oscillator2.start(audioContext.currentTime);
+                oscillator1.stop(audioContext.currentTime + 1.0);
+                oscillator2.stop(audioContext.currentTime + 1.0);
+                
+                console.log("🔊 LOUD test tone played");
+            } catch (error) {
+                console.log("Test tone error:", error);
+            }
+        }
+        
+        // ========== تشغيل إنذار عالي جداً ==========
+        function playAlertSound() {
+            if (!alarmSoundEnabled || !audioContext) return;
+            
+            try {
+                // إنذار صناعي عالي جداً (للمناطق الصاخبة)
+                const oscillators = [];
+                const gainNodes = [];
+                
+                // إنشاء 3 نغمات مختلفة لإنذار صناعي قوي
+                for (let i = 0; i < 3; i++) {
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    oscillator.type = 'sawtooth'; // صوت صناعي حاد
+                    oscillator.frequency.setValueAtTime(800 + (i * 200), audioContext.currentTime);
+                    
+                    // نمط متقطع عالي الصوت
+                    gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+                    
+                    // 4 نغمات متقطعة عالية الصوت
+                    for (let j = 0; j < 4; j++) {
+                        const startTime = audioContext.currentTime + (j * 0.2);
+                        gainNode.gain.setValueAtTime(alertVolume * 0.6, startTime);
+                        gainNode.gain.setValueAtTime(0, startTime + 0.1);
+                    }
+                    
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 1.0);
+                    
+                    oscillators.push(oscillator);
+                    gainNodes.push(gainNode);
+                }
+                
+                console.log("🚨 LOUD ALARM SOUND PLAYED!");
+                
+            } catch (error) {
+                console.log("Alert sound error:", error);
+                fallbackAlertSound();
+            }
+        }
+        
+        // ========== صوت احتياطي عالي ==========
+        function fallbackAlertSound() {
+            try {
+                // صوت احتياطي عالي
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(1200, audioContext.currentTime);
+                oscillator.frequency.setValueAtTime(800, audioContext.currentTime + 0.1);
+                oscillator.frequency.setValueAtTime(1200, audioContext.currentTime + 0.2);
+                oscillator.frequency.setValueAtTime(800, audioContext.currentTime + 0.3);
+                
+                gainNode.gain.setValueAtTime(alertVolume * 0.7, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 1.0);
+                
+                oscillator.start();
+                oscillator.stop(audioContext.currentTime + 1.0);
+                
+            } catch (error) {
+                console.log("Fallback sound error:", error);
+            }
+        }
+        
+        // ========== عرض تنبيه جديد (7 ثواني) ==========
+        function showNewAlert(lane, issue) {
+            // تشغيل صوت الإنذار العالي
+            playAlertSound();
+            
+            // عرض شارة التنبيه
+            const alertBadge = document.getElementById('alertBadge');
+            alertBadge.style.display = 'flex';
+            
+            // عرض إشعار التنبيه
+            const alertNotification = document.getElementById('alertNotification');
+            const alertMessage = document.getElementById('alertMessage');
+            
+            alertMessage.textContent = `LANE ${lane}: ${issue}`;
+            alertNotification.style.display = 'block';
+            alertNotification.classList.add('alert-pulse');
+            
+            // عد تنازلي للإخفاء التلقائي (7 ثواني)
+            let countdown = 7;
+            const countdownElement = document.getElementById('countdown');
+            
+            const countdownInterval = setInterval(() => {
+                countdown--;
+                countdownElement.textContent = countdown;
+                
+                if (countdown <= 0) {
+                    clearInterval(countdownInterval);
+                    closeAlert();
+                }
+            }, 1000);
+            
+            // إخفاء تلقائي بعد 7 ثواني
+            setTimeout(() => {
+                if (alertNotification.style.display === 'block') {
+                    closeAlert();
+                }
+            }, 7000);
+            
+            // إخفاء الشارة بعد 15 ثانية
+            setTimeout(() => {
+                alertBadge.style.display = 'none';
+            }, 15000);
+        }
+        
+        // ========== إغلاق التنبيه ==========
+        function closeAlert() {
+            const alertNotification = document.getElementById('alertNotification');
+            const alertBadge = document.getElementById('alertBadge');
+            
+            alertNotification.style.display = 'none';
+            alertNotification.classList.remove('alert-pulse');
+            alertBadge.style.display = 'none';
+        }
+        
+        // ========== اختبار صوت الإنذار العالي ==========
+        function testAlert() {
+            if (!alarmSoundEnabled) {
+                alert("Please enable LOUD alert sounds first!");
+                return;
+            }
+            showNewAlert("TEST", "LOUD ALARM TEST - BOWLING ALLEY MODE");
+        }
+        
+        // ========== تسجيل الدخول للإدارة المتقدمة ==========
+        function showAdminLogin() {
+            document.getElementById('loginModal').style.display = 'flex';
+            document.getElementById('adminPassword').focus();
+        }
+        
+        function checkAdminLogin() {
+            const password = document.getElementById('adminPassword').value;
+            const errorElement = document.getElementById('loginError');
+            
+            if (password === "1957") {
+                // كلمة السر صحيحة
+                document.getElementById('loginModal').style.display = 'none';
+                document.getElementById('adminPassword').value = "";
+                errorElement.style.display = 'none';
+                
+                // فتح صفحة الإدارة المتقدمة
+                window.open('admin_log.html', '_blank');
+            } else {
+                // كلمة السر خاطئة
+                errorElement.style.display = 'block';
+                document.getElementById('adminPassword').value = "";
+                document.getElementById('adminPassword').focus();
+                
+                // اهتزاز الحقل
+                const input = document.getElementById('adminPassword');
+                input.style.borderColor = '#ef4444';
+                input.style.animation = 'shake 0.5s';
+                setTimeout(() => {
+                    input.style.animation = '';
+                }, 500);
+            }
+        }
+        
+        // ========== تحميل البلاغات ==========
+        function loadReports() {
+            try {
+                const reportsJson = localStorage.getItem('bowlingReports');
+                const reports = reportsJson ? JSON.parse(reportsJson) : [];
+                
+                detectNewReports(reports);
+                updateStats(reports);
+                renderReportsTable(reports);
+                updateLanesGrid(reports);
+                updateLastUpdated();
+                
+                return reports;
+            } catch (error) {
+                console.error("❌ Error loading reports:", error);
+                return [];
+            }
+        }
+        
+        // ========== كشف البلاغات الجديدة ==========
+        function detectNewReports(reports) {
+            const currentCount = reports.length;
+            const currentIds = new Set(reports.map(r => r.id));
+            
+            if (currentCount > lastReportCount && lastReportCount > 0) {
+                const newReports = reports.filter(report => !lastReportIds.has(report.id));
+                
+                newReports.forEach(report => {
+                    if (report.status === 'Pending') {
+                        showNewAlert(report.lane, report.issue);
+                    }
+                });
+            }
+            
+            lastReportCount = currentCount;
+            lastReportIds = currentIds;
+        }
+        
+        // ========== باقي الدوال ==========
+        function updateStats(reports) {
+            document.getElementById('totalReports').textContent = reports.length;
+            
+            const pending = reports.filter(r => r.status === 'Pending').length;
+            const inProgress = reports.filter(r => r.status === 'In Progress').length;
+            const fixed = reports.filter(r => r.status === 'Fixed').length;
+            
+            document.getElementById('pendingReports').textContent = pending;
+            document.getElementById('progressReports').textContent = inProgress;
+            document.getElementById('fixedReports').textContent = fixed;
+        }
+        
+        function renderReportsTable(reports) {
+            const tbody = document.getElementById('reportsTableBody');
+            tbody.innerHTML = '';
+            
+            reports.sort((a, b) => b.id - a.id);
+            
+            if (reports.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            <div class="empty-icon">
+                                <i class="fas fa-clipboard-list"></i>
+                            </div>
+                            <div style="font-size: 18px; margin-bottom: 10px; color: #cbd5e1;">No Active Reports</div>
+                            <div style="color: #94a3b8; font-size: 14px;">All bowling lanes are operational</div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            const recentReports = reports.slice(0, 8);
+            
+            recentReports.forEach(report => {
+                const row = document.createElement('tr');
+                
+                const date = new Date(report.time);
+                const timeStr = date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                const dateStr = date.toLocaleDateString();
+                
+                const rowClass = report.status === 'Pending' ? 'style="background: rgba(245, 158, 11, 0.05);"' : 
+                                report.status === 'In Progress' ? 'style="background: rgba(59, 130, 246, 0.05);"' : '';
+                
+                row.setAttribute('style', rowClass ? rowClass.replace('style=', '') : '');
+                
+                row.innerHTML = `
+                    <td style="color: #9ca3af;">#${report.id.toString().slice(-6)}</td>
+                    <td class="lane-cell">Lane ${report.lane}</td>
+                    <td>${report.issue}</td>
+                    <td><span style="color: #cbd5e1;">${dateStr}</span> ${timeStr}</td>
+                    <td>
+                        <span class="status-badge status-${report.status.toLowerCase().replace(' ', '-')}">
+                            <i class="fas fa-${report.status === 'Fixed' ? 'check' : report.status === 'In Progress' ? 'gear' : 'clock'}"></i> ${report.status}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="action-btns">
+                            ${report.status === 'Pending' ? 
+                                `<button class="action-btn btn-edit" title="Start Fixing" onclick="updateReportStatus(${report.id}, 'In Progress')">
+                                    <i class="fas fa-play"></i>
+                                </button>` : ''
+                            }
+                            ${report.status === 'In Progress' ? 
+                                `<button class="action-btn btn-check" title="Mark as Fixed" onclick="updateReportStatus(${report.id}, 'Fixed')">
+                                    <i class="fas fa-check"></i>
+                                </button>` : ''
+                            }
+                            <button class="action-btn btn-delete" title="Delete Report" onclick="deleteReport(${report.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+        
+        function updateLanesGrid(reports) {
+            const grid = document.getElementById('lanesGrid');
+            grid.innerHTML = '';
+            
+            for (let i = 1; i <= 20; i++) {
+                const laneBtn = document.createElement('div');
+                laneBtn.className = 'lane-status';
+                laneBtn.textContent = i;
+                
+                const laneReports = reports.filter(r => r.lane === i);
+                const hasActiveIssue = laneReports.some(r => r.status !== 'Fixed');
+                
+                if (hasActiveIssue) {
+                    laneBtn.classList.add('lane-issue');
+                    laneBtn.title = `Lane ${i} has active issue - ${laneReports.filter(r => r.status !== 'Fixed').length} report(s)`;
+                } else {
+                    laneBtn.classList.add('lane-normal');
+                    laneBtn.title = `Lane ${i} is operational`;
+                }
+                
+                laneBtn.onclick = () => {
+                    showLaneReports(i, laneReports);
+                };
+                
+                grid.appendChild(laneBtn);
+            }
+        }
+        
+        function showLaneReports(laneNumber, reports) {
+            const activeReports = reports.filter(r => r.status !== 'Fixed');
+            if (activeReports.length > 0) {
+                const reportList = activeReports.map(r => `• ${r.issue} (${r.status})`).join('\n');
+                alert(`Lane ${laneNumber} - Active Issues:\n\n${reportList}`);
+            } else {
+                alert(`✅ Lane ${laneNumber} is fully operational\nNo active issues reported`);
+            }
+        }
+        
+        function updateReportStatus(reportId, newStatus) {
+            let reports = JSON.parse(localStorage.getItem('bowlingReports')) || [];
+            const index = reports.findIndex(r => r.id === reportId);
+            
+            if (index !== -1) {
+                reports[index].status = newStatus;
+                localStorage.setItem('bowlingReports', JSON.stringify(reports));
+                loadReports();
+            }
+        }
+        
+        function deleteReport(reportId) {
+            if (confirm('Are you sure you want to delete this report?')) {
+                let reports = JSON.parse(localStorage.getItem('bowlingReports')) || [];
+                reports = reports.filter(r => r.id !== reportId);
+                localStorage.setItem('bowlingReports', JSON.stringify(reports));
+                loadReports();
+            }
+        }
+        
+        function updateLastUpdated() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'});
+            document.getElementById('lastUpdated').textContent = timeStr;
+        }
+        
+        function markAllFixed() {
+            if (confirm('Mark all pending and in-progress reports as fixed?')) {
+                let reports = JSON.parse(localStorage.getItem('bowlingReports')) || [];
+                let count = 0;
+                reports.forEach(report => {
+                    if (report.status === 'Pending' || report.status === 'In Progress') {
+                        report.status = 'Fixed';
+                        count++;
+                    }
+                });
+                localStorage.setItem('bowlingReports', JSON.stringify(reports));
+                loadReports();
+            }
+        }
+        
+        function toggleAutoRefresh() {
+            autoRefreshEnabled = !autoRefreshEnabled;
+            const refreshToggle = document.getElementById('refreshToggle');
+            const refreshStatus = document.getElementById('refreshStatus');
+            
+            if (autoRefreshEnabled) {
+                refreshToggle.textContent = 'Auto-Refresh: ON';
+                refreshStatus.textContent = 'ON';
+                startAutoRefresh();
+            } else {
+                refreshToggle.textContent = 'Auto-Refresh: OFF';
+                refreshStatus.textContent = 'OFF';
+                stopAutoRefresh();
+            }
+        }
+        
+        let refreshInterval;
+        
+        function startAutoRefresh() {
+            if (refreshInterval) clearInterval(refreshInterval);
+            refreshInterval = setInterval(loadReports, 3000);
+        }
+        
+        function stopAutoRefresh() {
+            if (refreshInterval) clearInterval(refreshInterval);
+        }
+        
+        function setupEventListeners() {
+            window.addEventListener('storage', function(event) {
+                if (event.key === 'bowlingReports') {
+                    loadReports();
+                }
+            });
+            
+            window.addEventListener('message', function(event) {
+                if (event.data && event.data.type === 'NEW_REPORT') {
+                    let reports = JSON.parse(localStorage.getItem('bowlingReports')) || [];
+                    reports.push(event.data.data);
+                    localStorage.setItem('bowlingReports', JSON.stringify(reports));
+                    loadReports();
+                }
+            });
+            
+            // إغلاق نافذة تسجيل الدخول بالـ ESC
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape') {
+                    document.getElementById('loginModal').style.display = 'none';
+                    document.getElementById('adminPassword').value = "";
+                }
+                
+                // إدخال كلمة السر بالـ Enter
+                if (event.key === 'Enter' && document.getElementById('loginModal').style.display === 'flex') {
+                    checkAdminLogin();
+                }
+            });
+        }
+        
+        function protectDataOnRefresh() {
+            const currentData = localStorage.getItem('bowlingReports');
+            if (currentData) {
+                sessionStorage.setItem('backupReports', currentData);
+            }
+            
+            window.addEventListener('load', function() {
+                const mainData = localStorage.getItem('bowlingReports');
+                if (!mainData || mainData === '[]' || mainData === 'null') {
+                    const backup = sessionStorage.getItem('backupReports');
+                    if (backup && backup !== '[]' && backup !== 'null') {
+                        localStorage.setItem('bowlingReports', backup);
+                        loadReports();
+                    }
+                }
+            });
+        }
+        
+        // ========== التحميل الأولي ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Admin panel loaded - LOUD ALERT MODE');
+            
+            // التحقق إذا كان الصوت مفعل مسبقاً
+            if (localStorage.getItem('alarmEnabled') === 'true') {
+                try {
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    alarmSoundEnabled = true;
+                    document.getElementById('soundActivationOverlay').style.display = 'none';
+                    console.log("✅ LOUD alarm sounds already enabled");
+                } catch (error) {
+                    console.log("Could not restore audio context");
+                }
+            }
+            
+            // حماية البيانات
+            protectDataOnRefresh();
+            
+            // إعداد المستمعين
+            setupEventListeners();
+            
+            // تحميل البلاغات الأولى
+            const reports = loadReports();
+            
+            // تهيئة التتبع
+            lastReportCount = reports.length;
+            lastReportIds = new Set(reports.map(r => r.id));
+            
+            // بدء التحديث التلقائي
+            startAutoRefresh();
+            
+            console.log("✅ Admin panel ready with LOUD alarm system");
+        });
+    </script>
+</body>
+</html>

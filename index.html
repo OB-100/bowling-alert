@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎳 Bowling Fault Reporting</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Audio Elements for Sounds -->
+    <audio id="clickSound" preload="auto" style="display: none;">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-select-click-1109.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="successSound" preload="auto" style="display: none;">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-success-bell-893.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="nextSound" preload="auto" style="display: none;">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-unlock-game-notification-253.mp3" type="audio/mpeg">
+    </audio>
+    
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark-bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.85);
+            --text-light: #94a3b8;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #1a1f3c 100%);
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+        }
+        
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .header h1 {
+            font-size: 2rem;
+            background: linear-gradient(90deg, #60a5fa, var(--primary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 8px;
+        }
+        
+        .subtitle {
+            color: var(--text-light);
+            font-size: 0.95rem;
+        }
+        
+        /* Step Indicator */
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-bottom: 25px;
+            position: relative;
+        }
+        
+        .step-indicator::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 75%;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.08);
+            z-index: 1;
+        }
+        
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: bold;
+            margin-bottom: 6px;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .step.active .step-circle {
+            background: var(--primary);
+            border-color: #60a5fa;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+        }
+        
+        .step.completed .step-circle {
+            background: var(--success);
+            border-color: var(--success);
+        }
+        
+        .step-label {
+            color: var(--text-light);
+            font-size: 0.8rem;
+        }
+        
+        .step.active .step-label {
+            color: var(--primary);
+            font-weight: bold;
+        }
+        
+        /* Step Content */
+        .step-content {
+            display: none;
+        }
+        
+        .step-content.active {
+            display: block;
+            animation: fadeIn 0.4s;
+        }
+        
+        /* 20 Lanes Grid */
+        .lanes-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin: 20px 0;
+        }
+        
+        .lane-btn {
+            background: rgba(59, 130, 246, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 18px 5px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 80px;
+            backdrop-filter: blur(5px);
+        }
+        
+        .lane-btn:hover {
+            transform: translateY(-3px);
+            background: rgba(59, 130, 246, 0.25);
+            border-color: rgba(96, 165, 250, 0.4);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.2);
+        }
+        
+        .lane-btn.selected {
+            background: rgba(16, 185, 129, 0.25);
+            border-color: rgba(16, 185, 129, 0.4);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+        }
+        
+        .lane-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .lane-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+        
+        /* Issues Grid */
+        .issues-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .issue-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px 12px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            backdrop-filter: blur(5px);
+        }
+        
+        .issue-btn:hover, .issue-btn.selected {
+            border-color: rgba(59, 130, 246, 0.5);
+            background: rgba(59, 130, 246, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .issue-btn.selected {
+            background: rgba(59, 130, 246, 0.2);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.2);
+        }
+        
+        .issue-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #60a5fa;
+        }
+        
+        .issue-title {
+            font-weight: bold;
+            margin-bottom: 6px;
+            font-size: 0.95rem;
+        }
+        
+        /* Buttons */
+        .nav-btn {
+            background: rgba(59, 130, 246, 0.8);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(5px);
+        }
+        
+        .nav-btn:hover:not(:disabled) {
+            background: rgba(37, 99, 235, 0.9);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.3);
+        }
+        
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: rgba(59, 130, 246, 0.5);
+        }
+        
+        .nav-btn.prev {
+            background: rgba(71, 85, 105, 0.8);
+        }
+        
+        .nav-btn.prev:hover:not(:disabled) {
+            background: rgba(100, 116, 139, 0.9);
+        }
+        
+        /* Footer */
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            color: var(--text-light);
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        
+        .copyright {
+            font-size: 0.8rem;
+            margin-top: 8px;
+        }
+        
+        .copyright span {
+            color: #60a5fa;
+            font-weight: bold;
+        }
+        
+        .admin-link {
+            color: #60a5fa;
+            text-decoration: none;
+            padding: 8px 16px;
+            border: 1px solid rgba(96, 165, 250, 0.4);
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            backdrop-filter: blur(5px);
+            background: rgba(96, 165, 250, 0.1);
+        }
+        
+        .admin-link:hover {
+            background: rgba(59, 130, 246, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Sound Effects Visual */
+        @keyframes soundPulse {
+            0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+        }
+        
+        .sound-effect {
+            animation: soundPulse 0.5s;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .lanes-grid { grid-template-columns: repeat(4, 1fr); }
+        }
+        
+        @media (max-width: 768px) {
+            .container { padding: 20px; }
+            .header h1 { font-size: 1.7rem; }
+            .lanes-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+            .lane-btn { padding: 15px 5px; min-height: 70px; }
+            .lane-number { font-size: 1.5rem; }
+            .issues-grid { grid-template-columns: repeat(2, 1fr); }
+            .step-indicator { gap: 15px; }
+            .step-circle { width: 35px; height: 35px; }
+        }
+        
+        @media (max-width: 480px) {
+            body { padding: 10px; }
+            .container { padding: 15px; }
+            .lanes-grid { grid-template-columns: repeat(2, 1fr); }
+            .issues-grid { grid-template-columns: 1fr; }
+            .nav-btn { padding: 10px 20px; font-size: 0.9rem; }
+            .header h1 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🎳 Bowling Fault Reporting</h1>
+            <p class="subtitle">Report issues quickly - 20 Lanes Available</p>
+        </div>
+        
+        <!-- Step Indicator -->
+        <div class="step-indicator">
+            <div class="step active" data-step="1">
+                <div class="step-circle">1</div>
+                <div class="step-label">Select Lane</div>
+            </div>
+            <div class="step" data-step="2">
+                <div class="step-circle">2</div>
+                <div class="step-label">Choose Issue</div>
+            </div>
+            <div class="step" data-step="3">
+                <div class="step-circle">3</div>
+                <div class="step-label">Confirmation</div>
+            </div>
+        </div>
+        
+        <!-- Step 1: Lane Selection (20 Lanes) -->
+        <div class="step-content active" id="step1">
+            <div style="text-align:center; margin-bottom:20px;">
+                <h2 style="color:#60a5fa; margin-bottom:8px; font-size:1.3rem;">
+                    <i class="fas fa-map-marker-alt"></i> Select a Lane (1-20)
+                </h2>
+                <p style="color:#94a3b8; font-size:0.9rem;">Click on the lane number where the issue occurred</p>
+            </div>
+            
+            <div class="lanes-grid" id="lanesContainer">
+                <!-- 20 Lanes will be generated by JavaScript -->
+            </div>
+            
+            <div style="text-align:center; margin-top:25px;">
+                <button id="nextToStep2" class="nav-btn" disabled>
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Step 2: Issue Selection -->
+        <div class="step-content" id="step2">
+            <div style="text-align:center; margin-bottom:20px;">
+                <h2 style="color:#60a5fa; margin-bottom:8px; font-size:1.3rem;">
+                    <i class="fas fa-exclamation-triangle"></i> Select Issue Type
+                </h2>
+                <div id="selectedLaneDisplay" style="background:rgba(59,130,246,0.1); padding:10px; border-radius:8px; display:inline-block; margin:10px auto; display:none; font-size:0.9rem;">
+                    Selected Lane: <span style="color:#60a5fa; font-weight:bold;">-</span>
+                </div>
+            </div>
+            
+            <div class="issues-grid" id="issuesContainer">
+                <!-- Issues will be generated by JavaScript -->
+            </div>
+            
+            <div style="text-align:center; margin-top:25px; display:flex; justify-content:center; gap:15px;">
+                <button id="prevToStep1" class="nav-btn prev">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+                <button id="nextToStep3" class="nav-btn" disabled>
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Step 3: Confirmation -->
+        <div class="step-content" id="step3">
+            <div style="text-align:center; padding:20px; background:rgba(255,255,255,0.05); border-radius:15px;">
+                <div style="font-size:3rem; margin-bottom:15px;">📋</div>
+                <h2 style="color:#60a5fa; margin-bottom:15px; font-size:1.3rem;">Confirm Your Report</h2>
+                
+                <div style="background:rgba(255,255,255,0.07); padding:20px; border-radius:12px; max-width:450px; margin:0 auto 20px; text-align:left; font-size:0.9rem;">
+                    <div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.1);">
+                        <span style="color:#94a3b8;">Lane Number:</span>
+                        <span style="color:#60a5fa; font-weight:bold;" id="confirmLane">-</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.1);">
+                        <span style="color:#94a3b8;">Issue Type:</span>
+                        <span style="color:#60a5fa; font-weight:bold;" id="confirmIssue">-</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.1);">
+                        <span style="color:#94a3b8;">Time:</span>
+                        <span style="color:white; font-weight:bold;" id="confirmTime">-</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; padding:10px 0;">
+                        <span style="color:#94a3b8;">Status:</span>
+                        <span style="color:#f59e0b; font-weight:bold;">Pending</span>
+                    </div>
+                </div>
+                
+                <div style="display:flex; justify-content:center; gap:15px;">
+                    <button id="cancelReport" class="nav-btn prev" style="background:rgba(71,85,105,0.8);">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                    <button id="sendReport" class="nav-btn" style="background:rgba(16,185,129,0.8);">
+                        <i class="fas fa-paper-plane"></i> Send Report
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <a href="admin.html" target="_blank" class="admin-link">
+                <i class="fas fa-user-shield"></i> Admin Control Panel
+            </a>
+            <div class="copyright">
+                <p>Copyright © 2023 - <span>FarisGroup</span> | All Rights Reserved.</p>
+                <p>Powered By <span>Eclipse</span> | Bowling Management System v2.0</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Success Popup -->
+    <div id="successPopup" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:rgba(16,185,129,0.95); color:white; padding:25px; border-radius:15px; z-index:1000; text-align:center; box-shadow:0 15px 40px rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.2); backdrop-filter: blur(10px); max-width:350px; width:90%;">
+        <div style="font-size:3rem; margin-bottom:15px;">✅</div>
+        <div style="font-size:1.3rem; font-weight:bold; margin-bottom:8px;">Report Sent!</div>
+        <div style="font-size:0.95rem; margin-bottom:15px;" id="successDetails"></div>
+        <button onclick="closeSuccessPopup()" style="background:white; color:#10b981; border:none; padding:8px 25px; border-radius:8px; font-weight:bold; cursor:pointer; margin-top:15px;">OK</button>
+    </div>
+
+    <script>
+        // ========== المتغيرات العامة ==========
+        let selectedLane = null;
+        let selectedIssue = null;
+        let soundEnabled = true;
+        
+        // ========== إدارة الأصوات ==========
+        function playSound(soundId) {
+            if (!soundEnabled) return;
+            
+            try {
+                const sound = document.getElementById(soundId);
+                if (sound) {
+                    sound.currentTime = 0;
+                    sound.play().catch(e => console.log("Sound play failed:", e));
+                }
+            } catch (error) {
+                console.log("Sound error:", error);
+            }
+        }
+        
+        // ========== تهيئة LocalStorage ==========
+        function initializeLocalStorage() {
+            if (!localStorage.getItem('bowlingReports')) {
+                const sampleReports = [
+                    { 
+                        id: Date.now() - 3000, 
+                        lane: 5, 
+                        issue: "Machine Breakdown", 
+                        time: new Date(Date.now() - 7200000).toISOString(), 
+                        status: "Pending" 
+                    },
+                    { 
+                        id: Date.now() - 2000, 
+                        lane: 12, 
+                        issue: "Ball Jam", 
+                        time: new Date(Date.now() - 3600000).toISOString(), 
+                        status: "In Progress" 
+                    },
+                    { 
+                        id: Date.now() - 1000, 
+                        lane: 8, 
+                        issue: "Score Problem", 
+                        time: new Date().toISOString(), 
+                        status: "Fixed" 
+                    }
+                ];
+                localStorage.setItem('bowlingReports', JSON.stringify(sampleReports));
+                console.log("✅ Initialized localStorage with sample data");
+            }
+        }
+        
+        // ========== إنشاء أزرار الحارات ==========
+        const lanesContainer = document.getElementById('lanesContainer');
+        for (let i = 1; i <= 20; i++) {
+            const laneBtn = document.createElement('button');
+            laneBtn.className = 'lane-btn';
+            laneBtn.innerHTML = `
+                <div class="lane-number">${i}</div>
+                <div style="font-size:0.8rem; opacity:0.8;">LANE</div>
+            `;
+            
+            laneBtn.addEventListener('click', () => {
+                document.querySelectorAll('.lane-btn').forEach(btn => {
+                    btn.classList.remove('selected');
+                });
+                
+                laneBtn.classList.add('selected');
+                selectedLane = i;
+                document.getElementById('nextToStep2').disabled = false;
+                
+                // تأثير صوتي وبصري
+                playSound('clickSound');
+                laneBtn.classList.add('sound-effect');
+                setTimeout(() => laneBtn.classList.remove('sound-effect'), 500);
+                
+                console.log(`🎳 Selected lane: ${i}`);
+            });
+            
+            lanesContainer.appendChild(laneBtn);
+        }
+        
+        // ========== تعريف المشاكل ==========
+        const issues = [
+            { title: "Machine Breakdown", icon: "fas fa-cogs", desc: "Machine stopped working" },
+            { title: "Ball Jam", icon: "fas fa-basketball-ball", desc: "Ball is stuck" },
+            { title: "Score Problem", icon: "fas fa-chart-line", desc: "Scoring not working" },
+            { title: "Electrical Issue", icon: "fas fa-bolt", desc: "Power problems" },
+            { title: "Track Problem", icon: "fas fa-road", desc: "Track issues" },
+            { title: "Pin Setting Issue", icon: "fas fa-chess-rook", desc: "Pins not setting" },
+            { title: "Network Issue", icon: "fas fa-wifi", desc: "Connectivity problems" },
+            { title: "Other Problem", icon: "fas fa-question-circle", desc: "Other issues" }
+        ];
+        
+        // ========== إنشاء أزرار المشاكل ==========
+        const issuesContainer = document.getElementById('issuesContainer');
+        issues.forEach(issue => {
+            const issueBtn = document.createElement('button');
+            issueBtn.className = 'issue-btn';
+            issueBtn.innerHTML = `
+                <div class="issue-icon"><i class="${issue.icon}"></i></div>
+                <div class="issue-title">${issue.title}</div>
+                <div style="color:#94a3b8; font-size:0.8rem;">${issue.desc}</div>
+            `;
+            
+            issueBtn.addEventListener('click', () => {
+                document.querySelectorAll('.issue-btn').forEach(btn => {
+                    btn.classList.remove('selected');
+                });
+                
+                issueBtn.classList.add('selected');
+                selectedIssue = issue.title;
+                document.getElementById('nextToStep3').disabled = false;
+                
+                // تأثير صوتي وبصري
+                playSound('clickSound');
+                issueBtn.classList.add('sound-effect');
+                setTimeout(() => issueBtn.classList.remove('sound-effect'), 500);
+                
+                console.log(`⚠️ Selected issue: ${issue.title}`);
+            });
+            
+            issuesContainer.appendChild(issueBtn);
+        });
+        
+        // ========== حفظ البلاغ في LocalStorage ==========
+        function saveReportToLocalStorage(report) {
+            try {
+                // جلب البلاغات الحالية
+                let reports = JSON.parse(localStorage.getItem('bowlingReports')) || [];
+                
+                // إضافة البلاغ الجديد
+                reports.push(report);
+                
+                // حفظ في LocalStorage
+                localStorage.setItem('bowlingReports', JSON.stringify(reports));
+                
+                console.log("💾 Saved to localStorage:", report);
+                console.log("📊 Total reports in storage:", reports.length);
+                
+                // إرسال حدث storage يدوياً
+                window.dispatchEvent(new StorageEvent('storage', {
+                    key: 'bowlingReports',
+                    newValue: JSON.stringify(reports),
+                    oldValue: JSON.stringify(reports.slice(0, -1)),
+                    storageArea: localStorage,
+                    url: window.location.href
+                }));
+                
+                // إرسال إشعار عبر BroadcastChannel
+                try {
+                    const channel = new BroadcastChannel('bowling_reports_channel');
+                    channel.postMessage({
+                        type: 'NEW_REPORT',
+                        data: report
+                    });
+                    setTimeout(() => channel.close(), 100);
+                    console.log("📡 Broadcasted message via BroadcastChannel");
+                } catch (error) {
+                    console.log("BroadcastChannel not supported");
+                }
+                
+                return true;
+            } catch (error) {
+                console.error("❌ Error saving to localStorage:", error);
+                return false;
+            }
+        }
+        
+        // ========== التنقل بين الخطوات ==========
+        document.getElementById('nextToStep2').addEventListener('click', () => {
+            if (!selectedLane) return;
+            
+            const display = document.getElementById('selectedLaneDisplay');
+            display.querySelector('span').textContent = selectedLane;
+            display.style.display = 'inline-block';
+            
+            updateStepIndicator(2);
+            playSound('nextSound');
+            
+            document.querySelectorAll('.step-content').forEach(step => {
+                step.classList.remove('active');
+            });
+            document.getElementById('step2').classList.add('active');
+        });
+        
+        document.getElementById('prevToStep1').addEventListener('click', () => {
+            updateStepIndicator(1);
+            playSound('clickSound');
+            
+            document.querySelectorAll('.step-content').forEach(step => {
+                step.classList.remove('active');
+            });
+            document.getElementById('step1').classList.add('active');
+        });
+        
+        document.getElementById('nextToStep3').addEventListener('click', () => {
+            if (!selectedIssue) return;
+            
+            document.getElementById('confirmLane').textContent = selectedLane;
+            document.getElementById('confirmIssue').textContent = selectedIssue;
+            document.getElementById('confirmTime').textContent = new Date().toLocaleTimeString('en-US', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            
+            updateStepIndicator(3);
+            playSound('nextSound');
+            
+            document.querySelectorAll('.step-content').forEach(step => {
+                step.classList.remove('active');
+            });
+            document.getElementById('step3').classList.add('active');
+        });
+        
+        document.getElementById('cancelReport').addEventListener('click', () => {
+            resetSelection();
+            updateStepIndicator(1);
+            playSound('clickSound');
+            
+            document.querySelectorAll('.step-content').forEach(step => {
+                step.classList.remove('active');
+            });
+            document.getElementById('step1').classList.add('active');
+        });
+        
+        // ========== إرسال البلاغ ==========
+        document.getElementById('sendReport').addEventListener('click', () => {
+            if (!selectedLane || !selectedIssue) {
+                alert("Please select both lane and issue!");
+                return;
+            }
+
+            const reportData = {
+                lane: selectedLane,
+                issue: selectedIssue,
+                time: new Date().toISOString(),
+                status: "Pending",
+                id: Date.now() + Math.floor(Math.random() * 1000)
+            };
+            
+            console.log("📤 Sending report:", reportData);
+            
+            // حفظ البلاغ في LocalStorage
+            const saved = saveReportToLocalStorage(reportData);
+            
+            if (saved) {
+                // صوت النجاح
+                playSound('successSound');
+                
+                // إظهار رسالة النجاح
+                document.getElementById('successDetails').textContent = 
+                    `Lane ${selectedLane} - ${selectedIssue}`;
+                document.getElementById('successPopup').style.display = 'block';
+                
+                console.log(`✅ Report sent successfully!`);
+            } else {
+                alert("Error saving report. Please try again.");
+            }
+        });
+        
+        // ========== دوال المساعدة ==========
+        function updateStepIndicator(step) {
+            document.querySelectorAll('.step').forEach(stepEl => {
+                stepEl.classList.remove('active', 'completed');
+            });
+            
+            for (let i = 1; i <= step; i++) {
+                const stepEl = document.querySelector(`.step[data-step="${i}"]`);
+                if (i === step) {
+                    stepEl.classList.add('active');
+                } else {
+                    stepEl.classList.add('completed');
+                }
+            }
+        }
+        
+        function resetSelection() {
+            selectedLane = null;
+            selectedIssue = null;
+            document.querySelectorAll('.lane-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            document.querySelectorAll('.issue-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            document.getElementById('nextToStep2').disabled = true;
+            document.getElementById('nextToStep3').disabled = true;
+            document.getElementById('selectedLaneDisplay').style.display = 'none';
+        }
+        
+        function closeSuccessPopup() {
+            document.getElementById('successPopup').style.display = 'none';
+            resetSelection();
+            updateStepIndicator(1);
+            
+            document.querySelectorAll('.step-content').forEach(step => {
+                step.classList.remove('active');
+            });
+            document.getElementById('step1').classList.add('active');
+        }
+        
+        // ========== التهيئة عند تحميل الصفحة ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeLocalStorage();
+            resetSelection();
+            console.log("🎳 Bowling Fault Reporting System Ready with Sounds!");
+        });
+    </script>
+</body>
+</html>

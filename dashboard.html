@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bowling System Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #f0f2f5;
+            color: #1a365d;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header with Logo */
+        .header {
+            background: linear-gradient(135deg, #1a365d 0%, #2d3748 100%);
+            color: white;
+            padding: 25px 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            min-width: 180px;
+        }
+
+        .logo-text {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #1a365d;
+            line-height: 1.2;
+            letter-spacing: 1px;
+        }
+
+        .logo-subtitle {
+            font-size: 0.9rem;
+            color: #4a5568;
+            margin-top: 3px;
+            font-weight: 600;
+        }
+
+        .slogan {
+            font-size: 0.8rem;
+            color: #718096;
+            margin-top: 2px;
+            font-style: italic;
+        }
+
+        .header-title {
+            flex: 1;
+            margin-left: 30px;
+        }
+
+        .header-title h1 {
+            font-size: 2.2rem;
+            margin-bottom: 5px;
+            color: white;
+        }
+
+        .header-title p {
+            color: #cbd5e0;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .live-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #38a169;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.8; }
+            100% { opacity: 1; }
+        }
+
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        /* Branch Card */
+        .branch-section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .branch-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            border-color: #3182ce;
+        }
+
+        .branch-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .branch-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .branch-icon {
+            font-size: 2.5rem;
+            color: #3182ce;
+            background: #ebf8ff;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .branch-info h2 {
+            font-size: 1.8rem;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .branch-info p {
+            color: #718096;
+            font-size: 1.1rem;
+        }
+
+        .branch-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f7fafc;
+            padding: 10px 20px;
+            border-radius: 8px;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #38a169;
+        }
+
+        /* Branch Stats */
+        .branch-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .stat-item {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 4px solid #3182ce;
+        }
+
+        .stat-item:nth-child(2) {
+            border-left-color: #ed8936;
+        }
+
+        .stat-item:nth-child(3) {
+            border-left-color: #38a169;
+        }
+
+        .stat-item:nth-child(4) {
+            border-left-color: #e53e3e;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #2d3748;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* Branch Details */
+        .branch-details {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            color: #718096;
+            font-weight: 500;
+        }
+
+        .detail-value {
+            color: #2d3748;
+            font-weight: 600;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 18px;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #2d3748;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .action-btn:hover {
+            background: #3182ce;
+            color: white;
+            border-color: #3182ce;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(49, 130, 206, 0.3);
+        }
+
+        .action-btn i {
+            font-size: 1.2rem;
+        }
+
+        .action-btn.primary {
+            background: #3182ce;
+            color: white;
+            border-color: #3182ce;
+        }
+
+        .action-btn.primary:hover {
+            background: #2c5282;
+            border-color: #2c5282;
+        }
+
+        /* System Stats */
+        .system-stats {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            margin-top: 20px;
+        }
+
+        .stats-title {
+            font-size: 1.3rem;
+            color: #2d3748;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+        }
+
+        .stats-box {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stats-box .value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stats-box .label {
+            color: #718096;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 25px;
+            margin-top: 40px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            color: #718096;
+        }
+
+        .footer-status {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .status-operational .status-dot {
+            background: #38a169;
+        }
+
+        .status-warning .status-dot {
+            background: #ed8936;
+        }
+
+        .status-critical .status-dot {
+            background: #e53e3e;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* Click Hint */
+        .click-hint {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            background: #ebf8ff;
+            border-radius: 8px;
+            color: #3182ce;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .header {
+                flex-direction: column;
+                text-align: center;
+                gap: 20px;
+            }
+            
+            .logo-section {
+                flex-direction: column;
+            }
+            
+            .header-title {
+                margin-left: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .branch-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .branch-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .logo-text {
+                font-size: 1.5rem;
+            }
+            
+            .header-title h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header with Logo -->
+        <div class="header">
+            <div class="logo-section">
+                <div class="logo">
+                    <div class="logo-text">FARIS</div>
+                    <div class="logo-subtitle">GROUP</div>
+                    <div class="slogan">TOTAL SPORT SOLUTION</div>
+                </div>
+            </div>
+            
+            <div class="header-title">
+                <h1>Bowling System Dashboard</h1>
+                <p>Central Management System - Real-time Monitoring</p>
+            </div>
+            
+            <div class="live-badge">
+                <div class="status-dot"></div>
+                <span>LIVE MONITORING</span>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Branch Card (Clickable) -->
+            <div class="branch-section" onclick="window.location.href='/operator'" tabindex="0">
+                <div class="branch-header">
+                    <div class="branch-title">
+                        <div class="branch-icon">
+                            <i class="fas fa-building"></i>
+                        </div>
+                        <div class="branch-info">
+                            <h2 id="branchName">Enter 10 - Prince Sultan Road</h2>
+                            <p id="branchLocation">Riyadh, Saudi Arabia</p>
+                        </div>
+                    </div>
+                    
+                    <div class="branch-status">
+                        <div class="status-dot" id="statusDot"></div>
+                        <span id="statusText">Operational</span>
+                    </div>
+                </div>
+
+                <!-- Branch Statistics -->
+                <div class="branch-stats" id="branchStats">
+                    <!-- Stats will be loaded here -->
+                </div>
+
+                <!-- Branch Details -->
+                <div class="branch-details">
+                    <div class="detail-grid" id="branchDetails">
+                        <!-- Details will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Click Hint -->
+                <div class="click-hint">
+                    <i class="fas fa-mouse-pointer"></i>
+                    Click anywhere on this card to open Operator Panel
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <a href="/operator" class="action-btn primary">
+                    <i class="fas fa-tools"></i>
+                    Operator Panel
+                </a>
+                <a href="/admin" class="action-btn">
+                    <i class="fas fa-user-cog"></i>
+                    Admin Panel
+                </a>
+                <button onclick="refreshStats()" class="action-btn">
+                    <i class="fas fa-sync-alt"></i>
+                    Refresh Data
+                </button>
+                <button onclick="toggleSound()" class="action-btn" id="soundBtn">
+                    <i class="fas fa-volume-up"></i>
+                    Sound: ON
+                </button>
+            </div>
+
+            <!-- System Statistics -->
+            <div class="system-stats">
+                <div class="stats-title">
+                    <i class="fas fa-chart-line"></i>
+                    System Performance
+                </div>
+                <div class="stats-grid" id="systemStats">
+                    <!-- System stats will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <div class="footer-status" id="footerStatus">
+                <!-- Status will be updated here -->
+            </div>
+            <p>Bowling System Dashboard v2.0 | FarisGroup © 2024</p>
+            <p style="margin-top: 10px; font-size: 0.9rem;">
+                <i class="fas fa-clock"></i> Last updated: <span id="lastUpdate">Just now</span>
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        let soundEnabled = true;
+        
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+                
+                // Update branch name and location
+                document.getElementById('branchName').textContent = data.branch.name;
+                document.getElementById('branchLocation').textContent = data.branch.location;
+                
+                // Update branch statistics
+                document.getElementById('branchStats').innerHTML = `
+                    <div class="stat-item">
+                        <div class="stat-value">${data.total}</div>
+                        <div class="stat-label">TOTAL REPORTS</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">${data.pending}</div>
+                        <div class="stat-label">PENDING ISSUES</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">${data.resolved}</div>
+                        <div class="stat-label">RESOLVED ISSUES</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">${data.urgent}</div>
+                        <div class="stat-label">URGENT ISSUES</div>
+                    </div>
+                `;
+                
+                // Update branch details
+                document.getElementById('branchDetails').innerHTML = `
+                    <div class="detail-item">
+                        <span class="detail-label">Total Lanes:</span>
+                        <span class="detail-value">${data.branch.lanes}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Active Lanes:</span>
+                        <span class="detail-value">${data.branch.lanes - data.pending}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Issue Rate:</span>
+                        <span class="detail-value">${data.total > 0 ? ((data.pending / data.total) * 100).toFixed(1) : 0}%</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Resolution Rate:</span>
+                        <span class="detail-value">${data.total > 0 ? ((data.resolved / data.total) * 100).toFixed(1) : 100}%</span>
+                    </div>
+                `;
+                
+                // Update status
+                const statusDot = document.getElementById('statusDot');
+                const statusText = document.getElementById('statusText');
+                
+                if (data.pending === 0) {
+                    statusDot.style.background = '#38a169';
+                    statusText.textContent = 'All Systems Normal';
+                    statusText.style.color = '#38a169';
+                } else if (data.urgent > 0) {
+                    statusDot.style.background = '#e53e3e';
+                    statusText.textContent = 'Critical Issues Detected';
+                    statusText.style.color = '#e53e3e';
+                } else {
+                    statusDot.style.background = '#ed8936';
+                    statusText.textContent = 'Issues Detected';
+                    statusText.style.color = '#ed8936';
+                }
+                
+                // Update system statistics
+                document.getElementById('systemStats').innerHTML = `
+                    <div class="stats-box">
+                        <div class="value">${data.branch.lanes}</div>
+                        <div class="label">TOTAL LANES</div>
+                    </div>
+                    <div class="stats-box">
+                        <div class="value">${data.pending}</div>
+                        <div class="label">ACTIVE ISSUES</div>
+                    </div>
+                    <div class="stats-box">
+                        <div class="value">${data.urgent}</div>
+                        <div class="label">URGENT</div>
+                    </div>
+                    <div class="stats-box">
+                        <div class="value">${data.total}</div>
+                        <div class="label">TOTAL REPORTS</div>
+                    </div>
+                `;
+                
+                // Update footer status
+                const footerStatus = document.getElementById('footerStatus');
+                if (data.pending === 0) {
+                    footerStatus.innerHTML = `
+                        <div class="status-indicator status-operational">
+                            <div class="status-dot"></div>
+                            <span>● All Systems Operational</span>
+                        </div>
+                    `;
+                } else if (data.urgent > 0) {
+                    footerStatus.innerHTML = `
+                        <div class="status-indicator status-critical">
+                            <div class="status-dot"></div>
+                            <span>● Critical Issues - Immediate Attention Required</span>
+                        </div>
+                    `;
+                } else {
+                    footerStatus.innerHTML = `
+                        <div class="status-indicator status-warning">
+                            <div class="status-dot"></div>
+                            <span>● Issues Detected - Monitoring Active</span>
+                        </div>
+                    `;
+                }
+                
+                // Update last update time
+                const now = new Date();
+                document.getElementById('lastUpdate').textContent = now.toLocaleTimeString('en-US', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+                
+            } catch (error) {
+                console.error('Error loading stats:', error);
+                document.getElementById('branchStats').innerHTML = `
+                    <div class="stat-item" style="grid-column: 1 / -1; text-align: center;">
+                        <div class="stat-value"><i class="fas fa-exclamation-triangle"></i></div>
+                        <div class="stat-label">Error loading statistics</div>
+                    </div>
+                `;
+            }
+        }
+        
+        function refreshStats() {
+            const btn = event.target.closest('button');
+            if (btn) {
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing...';
+                btn.disabled = true;
+                
+                loadStats();
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }, 1000);
+            } else {
+                loadStats();
+            }
+        }
+        
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('soundBtn');
+            const icon = soundEnabled ? 'fa-volume-up' : 'fa-volume-mute';
+            const text = soundEnabled ? 'Sound: ON' : 'Sound: OFF';
+            
+            btn.innerHTML = `<i class="fas ${icon}"></i> ${text}`;
+            
+            // You can add sound toggle logic here
+            if (soundEnabled) {
+                console.log('Sound enabled');
+            } else {
+                console.log('Sound disabled');
+            }
+        }
+        
+        // Load stats on page load
+        document.addEventListener('DOMContentLoaded', loadStats);
+        
+        // Auto-refresh every 15 seconds
+        setInterval(loadStats, 15000);
+        
+        // Add click effects to branch card
+        const branchCard = document.querySelector('.branch-section');
+        branchCard.addEventListener('mousedown', function() {
+            this.style.transform = 'scale(0.98)';
+            this.style.boxShadow = '0 2px 5px rgba(0, 0, 0, 0.1)';
+        });
+        
+        branchCard.addEventListener('mouseup', function() {
+            this.style.transform = '';
+            this.style.boxShadow = '';
+        });
+        
+        // Keyboard support
+        branchCard.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                window.location.href = '/operator';
+            }
+        });
+        
+        // Focus styles
+        branchCard.addEventListener('focus', function() {
+            this.style.borderColor = '#3182ce';
+            this.style.boxShadow = '0 0 0 3px rgba(49, 130, 206, 0.1)';
+        });
+        
+        branchCard.addEventListener('blur', function() {
+            this.style.borderColor = '';
+            this.style.boxShadow = '';
+        });
+    </script>
+</body>
+</html>
